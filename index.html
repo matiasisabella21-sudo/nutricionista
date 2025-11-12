@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cadastro de Refeições - FitGold</title>
+  <link rel="icon" href="/favicon.ico">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #000;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+
+    h1 {
+      color: #D4AF37;
+      margin-bottom: 10px;
+    }
+
+    form {
+      background-color: #111;
+      border: 1px solid #D4AF37;
+      border-radius: 12px;
+      padding: 20px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+    }
+
+    label {
+      display: block;
+      margin-top: 12px;
+      color: #D4AF37;
+      font-weight: bold;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 8px;
+      margin-top: 6px;
+      border: 1px solid #D4AF37;
+      border-radius: 6px;
+      background-color: #222;
+      color: #fff;
+      resize: none;
+    }
+
+    button {
+      background-color: #D4AF37;
+      color: #000;
+      border: none;
+      padding: 10px 16px;
+      margin-top: 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+      width: 100%;
+    }
+
+    button:hover {
+      background-color: #b6932f;
+    }
+
+    .msg {
+      margin-top: 20px;
+      font-weight: bold;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <h1>Cadastro de Refeições 🍽️</h1>
+  <p id="userLabel"></p>
+
+  <form id="mealForm">
+    <label for="cafe">☀️ Café da manhã:</label>
+    <textarea id="cafe" rows="2" placeholder="Ex: ovos mexidos, pão integral"></textarea>
+
+    <label for="lanche_manha">🥪 Lanche da manhã:</label>
+    <textarea id="lanche_manha" rows="2" placeholder="Ex: iogurte, fruta, castanhas"></textarea>
+
+    <label for="almoco">🍛 Almoço:</label>
+    <textarea id="almoco" rows="2" placeholder="Ex: frango grelhado, arroz, salada"></textarea>
+
+    <label for="lanche_tarde">🍎 Lanche da tarde:</label>
+    <textarea id="lanche_tarde" rows="2" placeholder="Ex: sanduíche natural, suco de fruta"></textarea>
+
+    <label for="jantar">🌙 Jantar:</label>
+    <textarea id="jantar" rows="2" placeholder="Ex: sopa de legumes, omelete"></textarea>
+
+    <button type="submit">Salvar refeições</button>
+  </form>
+
+  <div class="msg" id="msg"></div>
+
+  <!-- 🔥 SDKs Firebase -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    // ⚙️ Substitua pelos dados do seu Firebase
+const firebaseConfig = {
+  apiKey: "AIzaSyAlbAtpdejOe-FH0Pwy_b_tH7BXch7C224",
+  authDomain: "certo-68309.firebaseapp.com",
+  projectId: "certo-68309",
+  storageBucket: "certo-68309.firebasestorage.app",
+  messagingSenderId: "344939034577",
+  appId: "1:344939034577:web:81a850133e73ebb10fd2f0"
+};
+
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const today = new Date().toISOString().split('T')[0];
+    const params = new URLSearchParams(window.location.search);
+    const user = params.get("user") || "usuario";
+    document.getElementById("userLabel").innerText = `Usuário: ${user}`;
+
+    document.getElementById("mealForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const cafe = document.getElementById("cafe").value.trim();
+      const lancheManha = document.getElementById("lanche_manha").value.trim();
+      const almoco = document.getElementById("almoco").value.trim();
+      const lancheTarde = document.getElementById("lanche_tarde").value.trim();
+      const jantar = document.getElementById("jantar").value.trim();
+
+      if (!cafe && !lancheManha && !almoco && !lancheTarde && !jantar) {
+        document.getElementById("msg").innerText = "⚠️ Preencha ao menos uma refeição.";
+        return;
+      }
+
+      try {
+        await setDoc(doc(db, "refeicoes", user, "dias", today), {
+          cafe,
+          lanche_manha: lancheManha,
+          almoco,
+          lanche_tarde: lancheTarde,
+          jantar,
+          data: today,
+          timestamp: serverTimestamp(),
+        });
+
+        document.getElementById("msg").innerText = "✅ Refeições salvas com sucesso!";
+        document.getElementById("mealForm").reset();
+      } catch (error) {
+        console.error("Erro ao salvar:", error);
+        document.getElementById("msg").innerText = "❌ Erro ao salvar no Firebase.";
+      }
+    });
+  </script>
+  </body> 
+</html> 
+<firebase.json 
